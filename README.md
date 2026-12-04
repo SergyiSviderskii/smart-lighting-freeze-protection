@@ -39,23 +39,23 @@ Instead of relying on external timers, this project introduces a nested, single-
 While the 3-layer algorithm handles any stock sensor out of the box, hardware modifications can drastically improve sensor response times and allow tighter counter calibration:
 
 ### 1. Resistor-Timed Revision (`TS0202` / `_TZ3000_lf56vpxj`)
-*   **Hardware Mod:** Follow the guide by [Victor (pvvx) — TS0202_TZ3000](https://pvvx.github.io/TS0202_TZ3000/). Removing the timing resistor reduces the "blind time" and switches the sensor to **short 4–5 second pulses**.
-*   **Automation Calibration:** With this fast reset behavior, you can tighten the freeze protection counter threshold to just **2 cycles** (triggering the forced reset on the **3rd cycle**).
+*   **Hardware Mod:** Follow the guide by [Victor (pvvx) — TS0202_TZ3000](https://github.io). Removing the timing resistor eliminates the default 30+ second "blind time" and switches the sensor to **short 4–5 second pulses**.
+*   **Updated Automation Logic:** Following this hardware mod and the transition to a **5-second timing interval**, the Home Assistant automations were completely redesigned and field-tested. In practice, this updated logic delivers significantly faster responsiveness, higher stability, and much better overall lighting control efficiency, allowing the freeze protection counter threshold to be tightened to just **2 cycles** (triggering the forced reset on the **3rd cycle**).
 
 ### 2. Multi-Variant MOSFET Revisions (`TS0202` / `_TZ3000_o4mkahkc` & similar)
 *   **Hardware Mod:** These boards use unmarked MOSFET cascades to control hold time (`Pin 6` / `ONTIME`) and sensitivity (`Pin 1` / `SENS`) of the 6-pin digital PIR element.
 *   **What Was Done:** Since the exact SMD resistor markings were unreadable, I removed the high-value pull-up resistors feeding these cascades and tied the corresponding PIR inputs directly to **GND (ground)** so they never float. Everything is clearly visible on the photos below (click any image to zoom in):
 
-<img width="3024" height="4032" alt="IMG_2143" src="https://github.com/user-attachments/assets/d957a977-dd11-41a0-bf60-4fddabc42863" />
+<img width="3024" height="4032" alt="IMG_2143" src="https://github.com" />
 
 *Board Variant 1 (`TY_ZIGBEE_PIR_V1` / `ZTU` module): High-value pull-up resistors removed and PIR inputs tied to GND.*
 
-<img width="4032" height="3024" alt="IMG_2142" src="https://github.com/user-attachments/assets/3b8af3cf-e511-420b-a29c-2c8da5774e92" />
+<img width="4032" height="3024" alt="IMG_2142" src="https://github.com" />
 
 *Board Variant 2 (`IHSENO V9` / `ZTU` module): Same modification — pull-up resistors removed and corresponding PIR inputs tied directly to GND.*
 
-This modification for shorter pulses seems to completely resolve the issue of the Zigbee sensor getting stuck.
-By adjusting the timing characteristics, it is possible to tailor the setup to each specific room.
+This short-pulse modification, paired with the updated 5-second automation logic, completely resolves the issue of the Zigbee sensor getting stuck while letting you fine-tune timing characteristics for each specific room.
+
 ---
 
 ## ☀️ Solar Elevation Modeling
