@@ -6,12 +6,8 @@
     - trigger: state
       entity_id:
         - light.dom_kukhnia_osveshchenie_vkl_vyk
-      from:
-        - 'on'
-        - 'off'    
-      to:
-        - 'off'
-        - 'on'    
+      from: ['off', 'on']          
+      to: ['on', 'off']   
       id: light_on_off
       
     - trigger: state
@@ -22,7 +18,7 @@
         - 'off'      
       to:
         - 'on'  
-      id: trigger_inp_zone       
+      id: trigger_zone       
       
     - trigger: state
       entity_id:
@@ -31,7 +27,7 @@
         - 'on'         
       to:
         - 'off'
-      id: trigger_out_zone  
+      id: trigger_zone  
       
     - trigger: event
       event_type: timer.finished
@@ -72,6 +68,20 @@
                               💡 Освещение: кухня
                               🟢 Статус: Включено 
                               
+                      else: []          
+                        
+                    - if:    
+                        - condition: state
+                          entity_id: binary_sensor.dom_kukhnia_pir_dvizhenie
+                          state: 'on'                               
+                              
+                      then:
+                        - action: timer.start
+                          target:
+                            entity_id: timer.taimer_vkliuchennogo_osveshcheniia_dom_kukhnia_on_off
+                          data:
+                            duration: "00:05:00"                        
+                              
                       else: []
                 
                 - conditions:
@@ -97,6 +107,10 @@
                               
                       else: []
                       
+                    - action: input_boolean.turn_off
+                      target:
+                        entity_id: input_boolean.vspomogatelnyi_peremennoi_taimera_osveshcheniia_kukhnia                       
+                      
                     - action: timer.cancel
                       metadata: {}
                       target:
@@ -105,24 +119,13 @@
                      # Обнуляем счетчик 
                     - action: counter.reset
                       target:
-                        entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia     
-                        
-        # КАНАЛ Б: ОБНУЛЕНИЕ (ЗАДНИЙ ФРОНТ PIR)  
-        - conditions:
-            - condition: template
-              value_template: "{{ trigger.id == 'trigger_out_zone' }}"
-              
-          sequence:
-            # Обнуляем счетчик 
-            - action: counter.reset
-              target:
-                entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia                             
+                        entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia                           
     
-        # КАНАЛ В: Включение/Выключение, Силовое удержание света,
+        # КАНАЛ Б: Включение/Выключение, Силовое удержание света,
         #          Контроль зависания датчика PIR (ЗАДНИЙ ФРОНТ TIMER, ПЕРЕДНИЙ ФРОНТ PIR, DOOR)                    
         - conditions:
             - condition: template
-              value_template: "{{ trigger.id in ['system_timer_rear', 'trigger_inp_zone'] }}"
+              value_template: "{{ trigger.id in ['system_timer_rear', 'trigger_zone'] }}"
               
           sequence: 
             - choose:
@@ -130,7 +133,7 @@
                 # ВЕТКА 1: АВТОМАТИЧЕСКОЕ ВКЛЮЧЕНИЕ
                 - conditions:
                     - condition: trigger
-                      id: trigger_inp_zone 
+                      id: trigger_zone 
                     - condition: state
                       entity_id: light.dom_kukhnia_osveshchenie_vkl_vyk
                       state: 'off'
@@ -138,7 +141,7 @@
                       entity_id: input_boolean.vspomogatelnyi_avtomatizatsii_voshli_vyshli_v_zonu_upravleniia_elektrichestvom
                       state: 'on'
                     - condition: template
-                      value_template: "{{ state_attr('sun.sun', 'elevation') | float <= states('sensor.raschetnyi_ugol_solntsa') | float }}"  
+                      value_template: "{{ state_attr('sun.sun', 'elevation') | float(0) <= states('sensor.raschetnyi_ugol_solntsa') | float(0) }}"  
                           
                   sequence:
                     - action: timer.start
@@ -168,7 +171,7 @@
                         # ВЕТКА 2.1: РУЧНОЙ РЕЖИМ 
                         - conditions:   
                             - condition: trigger
-                              id: trigger_inp_zone 
+                              id: trigger_zone 
                             - condition: state
                               entity_id: timer.taimer_vkliuchennogo_osveshcheniia_dom_kukhnia_on_off
                               state: idle
@@ -189,7 +192,7 @@
                               conditions:
                                 # Вариант А: Таймер тикает, и пришло новое движение (продлеваем)
                                 - condition: trigger
-                                  id: trigger_inp_zone
+                                  id: trigger_zone
                                 # Вариант Б: Таймер финишировал, но кто-то остался в зоне
                                 - condition: and
                                   conditions:
@@ -232,7 +235,7 @@
                                 - if:    
                                     - condition: numeric_state
                                       entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia
-                                      above: 5 # (выше 5 — это значит 6)  
+                                      above: 5 # (выше 5 — это значит 6)    
                                       
                                   then:
                                     # УВЕДОМЛЕНИЕ О РЕАНИМАЦИИ ДАТЧИКА:
@@ -241,13 +244,13 @@
                                         title: >-
                                           ⚠️ Внимание: Дом — кухня
                                         message: |
-                                          🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой. 
-                                          
+                                          🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой.                                  
+                                  
                                     # Насильно сбрасываем датчик в 'off' через наш Python-скрипт:
                                     - action: python_script.set_state
                                       data:
                                         entity_id: binary_sensor.dom_kukhnia_pir_dvizhenie
-                                        state: "off"   
+                                        state: "off"  
                                         
                                   else: []                     
                             
