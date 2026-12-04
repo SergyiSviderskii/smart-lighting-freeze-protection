@@ -196,168 +196,228 @@
   triggers:
     - trigger: state
       entity_id:
+        - light.dom_garazh_osveshchenie_vkl_vyk_obshchii
+      from: ['off', 'on']          
+      to: ['on', 'off']  
+      
+  condition: []
+  
+  action:  
+    - choose:
+         
+        # Условие: Общий свет включили
+        - conditions:
+            - condition: state
+              entity_id: light.dom_garazh_osveshchenie_vkl_vyk_obshchii
+              state: 'on' 
+              
+          sequence:  
+            - if:
+                - condition: state
+                  entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk
+                  state: 'off'   
+                  
+              then: 
+                - action: light.turn_on
+                  target:
+                    entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk  
+            
+              else: []                       
+                    
+            - if:
+                - condition: state
+                  entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk
+                  state: 'off' 
+                  
+              then:             
+                - action: light.turn_on
+                  target:
+                    entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk 
+            
+              else: []           
+              
+        # Условие: Общий свет выключили
+        - conditions:
+            - condition: state
+              entity_id: light.dom_garazh_osveshchenie_vkl_vyk_obshchii
+              state: 'off' 
+              
+          sequence:  
+            - if:
+                - condition: state
+                  entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk
+                  state: 'on'   
+                  
+              then: 
+                - action: light.turn_off
+                  target:
+                    entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk
+                    
+              else: [] 
+              
+            - if:
+                - condition: state
+                  entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk
+                  state: 'on'  
+                  
+              then:             
+                - action: light.turn_off
+                  target:
+                    entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk 
+                    
+              else: []         
+              
+  mode: restart
+
+
+- id: '1635623686303'
+  alias: Освещение дом гараж
+  description: 'Автоматизация управления освещением гараж по датчикам движения, двери и таймеру от устройств'
+
+  triggers:
+    - trigger: state
+      entity_id:
         - binary_sensor.dom_garazh_pir_dvizhenie
         - binary_sensor.dom_letniaia_kukhnia_dver_letniaia_kukhnia_garazh
       from: 'off'
       to: 'on'
-      id: trigger_inp_zone   
+      id: trigger_zone   
         
     - trigger: state
       entity_id:
         - binary_sensor.dom_garazh_pir_dvizhenie      
       from: 'on'
       to: 'off'   
-      id: trigger_out_zone   
+      id: trigger_zone   
 
-    # Окончание таймаута встроенных системных таймеров прошивки модулей (Центр, Право, Лево)
+    # Окончание таймаута встроенного системного таймера прошивки модуля (Центр)
     - trigger: state
       entity_id:
-        - binary_sensor.dom_garazh_osveshchenie_pir_osveshcheniia
-        - binary_sensor.dom_garazh_sprava_osveshchenie_pir_osveshcheniia
-        - binary_sensor.dom_garazh_sleva_osveshchenie_pir_osveshcheniia         
+        - binary_sensor.dom_garazh_osveshchenie_pir_osveshcheniia      
       from: 'on'
       to: 'off'  
-      id: system_timer_rear      
+      id: system_timer_rear   
       
   condition: []
 
   action:  
-    - choose:
-         
-        # ВЕТВЬ 1: ЧЕЛОВЕК ФИЗИЧЕСКИ ВЫШЕЛ (Сброс счетчика зависания)
-        - conditions:
-            - condition: template
-              value_template: "{{ trigger.id == 'trigger_out_zone' }}"
+  
+    # БЛОК А: Силовое удержание света (с экономией радиоэфира)                 
+    - if:
+        - condition: or
+          conditions: 
+            - condition: trigger
+              id: trigger_zone                  
+            - condition: and
+              conditions:  
+                - condition: trigger
+                  id: system_timer_rear                      
+                - condition: state
+                  entity_id: binary_sensor.dom_garazh_pir_dvizhenie
+                  state: 'on'  
               
-          sequence:
+      then: 
+        # 1. ЦЕНТРАЛЬНЫЙ модуль (продлеваем, только если он доступен)
+        - if:
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: button.dom_garazh_osveshchenie_knopka_upravleniia
+                  state: unavailable
+                  
+          then:
+            - action: button.press
+              target:
+                entity_id: button.dom_garazh_osveshchenie_knopka_upravleniia
+                
+          else: []
+    
+        # 2. ЛЕВЫЙ модуль: шлем команду, только если ЛЕВЫЙ свет физически включен
+        - if:
+            - condition: state
+              entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk
+              state: 'on'  
+              
+          then:  
+            - if:
+                - condition: not
+                  conditions:
+                    - condition: state
+                      entity_id: button.dom_garazh_sleva_osveshchenie_knopka_upravleniia
+                      state: unavailable
+                      
+              then:
+                - action: button.press
+                  target:
+                    entity_id: button.dom_garazh_sleva_osveshchenie_knopka_upravleniia
+                    
+              else: []
+          
+          else: []                             
+                    
+        # 3. ПРАВЫЙ модуль: шлем команду, только если ПРАВЫЙ свет физически включен
+        - if:
+            - condition: state
+              entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk
+              state: 'on'  
+              
+          then:  
+            - if:
+                - condition: not
+                  conditions:
+                    - condition: state
+                      entity_id: button.dom_garazh_sprava_osveshchenie_knopka_upravleniia
+                      state: unavailable
+                      
+              then:
+                - action: button.press
+                  target:
+                    entity_id: button.dom_garazh_sprava_osveshchenie_knopka_upravleniia
+
+              else: []
+          
+          else: []
+          
+      else: []   
+      
+    # БЛОК Б: Контроль зависания основного датчика
+    - if:      
+        - condition: template
+          value_template: "{{ trigger.id == 'system_timer_rear' and is_state('binary_sensor.dom_garazh_pir_dvizhenie', 'on') }}" 
+          
+      then: 
+        - action: counter.increment
+          target:
+            entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh   
+            
+        # Если датчик висит уже больше 6 циклов — реанимируем      
+        - if:    
+            - condition: numeric_state
+              entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh
+              above: 10
+              
+          then:
+            - action: script.notify_message
+              data:
+                title: "⚠️ Внимание: Дом — гараж"   
+                message: "🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой."  
+                
+            - action: python_script.set_state
+              data:
+                entity_id: binary_sensor.dom_garazh_pir_dvizhenie
+                state: "off"
+                
+            # Обнуляем счетчик после сброса    
             - action: counter.reset
               target:
-                entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh     
-            
-        # ВЕТВЬ 2: РАБОТА ПО ТАЙМЕРУ ИЛИ ВХОДУ (Проверка зависания + удержание света)
-        - conditions:
-            - condition: template
-              value_template: "{{ trigger.id in ['system_timer_rear', 'trigger_inp_zone'] }}"
-              
-          sequence:     
-            # БЛОК А: Контроль зависания основного датчика
-            - if:      
-                - condition: template
-                  value_template: "{{ trigger.id == 'system_timer_rear' and is_state('binary_sensor.dom_garazh_pir_dvizhenie', 'on') }}" 
-                  
-              then: 
-                - action: counter.increment
-                  target:
-                    entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh                
-
-                - if:    
-                    - condition: numeric_state
-                      entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh
-                      above: 5
-                      
-                  then:
-                    - action: script.notify_message
-                      data:
-                        title: "⚠️ Внимание: Дом — гараж"   
-                        message: "🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой." 
-                        
-                    # - action: python_script.set_state
-                    #   data:
-                    #     entity_id: binary_sensor.dom_garazh_pir_dvizhenie
-                    #     state: "off" 
-                    
-                    - action: zha.set_zigbee_cluster_attribute
-                      data:
-                        ieee: "A4:C1:38:CA:06:XX:XX:XX" # Укажите здесь IEEE адрес датчика (из свойств ZHA)
-                        endpoint_id: 1
-                        cluster_id: 1280              # Кластер IAS Zone
-                        cluster_type: in
-                        attribute: 2                  # Атрибут ZoneStatus
-                        value: 0  
-                        
-                  else: []
-                  
-              else: 
-                - action: counter.reset
-                  target:
-                    entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh                
-
-            # БЛОК Б: Силовое удержание света (с экономией радиоэфира)                 
-            - if:
-                - condition: or
-                  conditions: 
-                    - condition: trigger
-                      id: trigger_inp_zone                  
-                    - condition: and
-                      conditions:  
-                        - condition: trigger
-                          id: system_timer_rear                      
-                        - condition: state
-                          entity_id: binary_sensor.dom_garazh_pir_dvizhenie
-                          state: 'on'  
-                      
-              then: 
-                # 1. ЦЕНТРАЛЬНЫЙ модуль (продлеваем, только если он доступен)
-                - if:
-                    - condition: not
-                      conditions:
-                        - condition: state
-                          entity_id: button.dom_garazh_osveshchenie_knopka_upravleniia
-                          state: unavailable
-                          
-                  then:
-                    - action: button.press
-                      target:
-                        entity_id: button.dom_garazh_osveshchenie_knopka_upravleniia
-                        
-                  else: []
-            
-                # 2. ЛЕВЫЙ модуль: шлем команду, только если ЛЕВЫЙ свет физически включен
-                - if:
-                    - condition: state
-                      entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk
-                      state: 'on'  
-                      
-                  then:  
-                    - if:
-                        - condition: not
-                          conditions:
-                            - condition: state
-                              entity_id: button.dom_garazh_sleva_osveshchenie_knopka_upravleniia
-                              state: unavailable
-                              
-                      then:
-                        - action: button.press
-                          target:
-                            entity_id: button.dom_garazh_sleva_osveshchenie_knopka_upravleniia
-                            
-                      else: []
-                  
-                  else: []                             
-                            
-                # 3. ПРАВЫЙ модуль: шлем команду, только если ПРАВЫЙ свет физически включен
-                - if:
-                    - condition: state
-                      entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk
-                      state: 'on'  
-                      
-                  then:  
-                    - if:
-                        - condition: not
-                          conditions:
-                            - condition: state
-                              entity_id: button.dom_garazh_sprava_osveshchenie_knopka_upravleniia
-                              state: unavailable
-                              
-                      then:
-                        - action: button.press
-                          target:
-                            entity_id: button.dom_garazh_sprava_osveshchenie_knopka_upravleniia
-        
-                      else: []
-                  
-                  else: []
-                  
-              else: []                   
+                entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh                  
+                
+          else: []             
+          
+      else: 
+        # Обнуляем счетчик после сброса
+        - action: counter.reset
+          target:
+            entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh         
 
   mode: restart
