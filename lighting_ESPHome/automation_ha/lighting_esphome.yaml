@@ -9,19 +9,11 @@
         - binary_sensor.dom_vannaia_pir_dvizhenie
         - binary_sensor.dom_vannaia_unitaz_pir_dvizhenie
         - binary_sensor.dom_vannaia_dush_pir_dvizhenie
-      from: 'off'
-      to: 'on'
-      id: trigger_inp_zone    
-        
-    # 2. Уход основного датчика в off (для быстрого сброса счетчика)
-    - trigger: state
-      entity_id:
-        - binary_sensor.dom_vannaia_pir_dvizhenie
-      from: 'on'
-      to: 'off'   
-      id: trigger_out_zone   
+      from: ['off', 'on']          
+      to: ['on', 'off']         
+      id: trigger_zone    
       
-    # 3. Окончание таймаута встроенных системных таймеров прошивки модулей (ESPHome id: pir_lighting)
+    # 3. Окончание таймаута встроенного системного таймера прошивки модуля (ESPHome id: pir_lighting)
     - trigger: state
       entity_id:
         - binary_sensor.dom_vannaia_osveshchenie_pir_osveshcheniia
@@ -32,99 +24,86 @@
   condition: []
 
   action:  
-    - choose:
+  
+    # БЛОК А: Силовое удержание света (выполняется следом в этой же ветке)
+    - if: 
+        - condition: or
+          conditions:
+            - condition: trigger
+              id: trigger_zone               
+            - condition: and
+              conditions: 
+                - condition: trigger
+                  id: system_timer_rear                         
+                - condition: or
+                  conditions:                        
+                    - condition: state
+                      entity_id: binary_sensor.dom_vannaia_pir_dvizhenie
+                      state: 'on'        
+                    - condition: state
+                      entity_id: binary_sensor.dom_vannaia_unitaz_pir_dvizhenie
+                      state: 'on'   
+                    - condition: state
+                      entity_id: binary_sensor.dom_vannaia_dush_pir_dvizhenie
+                      state: 'on'
+                  
+      then: 
+        - if:
+            - condition: not
+              conditions:
+                - condition: state
+                  entity_id: button.dom_vannaia_osveshchenie_knopka_upravleniia
+                  state: unavailable
+          then:
+            - action: button.press
+              target:
+                entity_id: button.dom_vannaia_osveshchenie_knopka_upravleniia
         
-        # ВЕТВЬ 1: ЧЕЛОВЕК ФИЗИЧЕСКИ ВЫШЕЛ (Сброс счетчика зависания)
-        - conditions:
-            - condition: template
-              value_template: "{{ trigger.id == 'trigger_out_zone' }}"
-              
-          sequence:
+          else: []
+    
+      else: []   
+ 
+    # БЛОК Б: Контроль зависания (выполняется только по сигналу окончания таймера ESP)
+    - if:      
+        - condition: template
+          value_template: "{{ trigger.id == 'system_timer_rear' and is_state('binary_sensor.dom_vannaia_pir_dvizhenie', 'on') }}" 
+          
+      then: 
+        # Увеличиваем защитный счетчик на +1
+        - action: counter.increment
+          target:
+            entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia 
+            
+        # Если датчик висит уже больше 6 циклов — реанимируем
+        - if:    
+            - condition: numeric_state
+              entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia
+              above: 10
+          then:
+            # Отправляем уведомление
+            - action: script.notify_message
+              data:
+                title: "⚠️ Внимание: Дом — ванная"
+                message: "🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой."
+                
+            # Насильно сбрасываем датчик в 'off'
+            - action: python_script.set_state
+              data:
+                entity_id: binary_sensor.dom_vannaia_pir_dvizhenie
+                state: "off"  
+                
+            # Обнуляем счетчик после сброса
             - action: counter.reset
               target:
-                entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia     
-            
-        # ВЕТВЬ 2: РАБОТА ПО ТАЙМЕРУ ИЛИ ВХОДУ (Проверка зависания + удержание света)
-        - conditions:
-            - condition: template
-              value_template: "{{ trigger.id in ['system_timer_rear', 'trigger_inp_zone'] }}"
-              
-          sequence: 
-            
-            # БЛОК А: Контроль зависания (выполняется только по сигналу окончания таймера ESP)
-            - if:      
-                - condition: template
-                  value_template: "{{ trigger.id == 'system_timer_rear' and is_state('binary_sensor.dom_vannaia_pir_dvizhenie', 'on') }}" 
-                  
-              then: 
-                # Увеличиваем защитный счетчик на +1
-                - action: counter.increment
-                  target:
-                    entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia 
-                    
-                # Если датчик висит уже больше 6 циклов — реанимируем
-                - if:    
-                    - condition: numeric_state
-                      entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia
-                      above: 5 
-                  then:
-                    # Отправляем уведомление
-                    - action: script.notify_message
-                      data:
-                        title: "⚠️ Внимание: Дом — ванная"
-                        message: "🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой."
-                        
-                    # Насильно сбрасываем датчик в 'off'
-                    - action: python_script.set_state
-                      data:
-                        entity_id: binary_sensor.dom_garazh_pir_dvizhenie
-                        state: "off" 
-                
-                  else: []
-                  
-              else: 
-                # Обнуляем счетчик после сброса
-                - action: counter.reset
-                  target:
-                    entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia      
-
-            # БЛОК Б: Силовое удержание света (выполняется следом в этой же ветке)
-            - if: 
-                - condition: or
-                  conditions:
-                    - condition: trigger
-                      id: trigger_inp_zone               
-                    - condition: and
-                      conditions: 
-                        - condition: trigger
-                          id: system_timer_rear                         
-                        - condition: or
-                          conditions:                        
-                            - condition: state
-                              entity_id: binary_sensor.dom_vannaia_pir_dvizhenie
-                              state: 'on'        
-                            - condition: state
-                              entity_id: binary_sensor.dom_vannaia_unitaz_pir_dvizhenie
-                              state: 'on'   
-                            - condition: state
-                              entity_id: binary_sensor.dom_vannaia_dush_pir_dvizhenie
-                              state: 'on'
-                          
-              then: 
-                - if:
-                    - condition: not
-                      conditions:
-                        - condition: state
-                          entity_id: button.dom_vannaia_osveshchenie_knopka_upravleniia
-                          state: unavailable
-                  then:
-                    - action: button.press
-                      target:
-                        entity_id: button.dom_vannaia_osveshchenie_knopka_upravleniia
-                
-                  else: []
-            
-              else: []      
+                entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia                  
+        
+          else: []                 
+          
+      else: 
+        # Обнуляем счетчик после сброса
+        - action: counter.reset
+          target:
+            entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia  
 
   mode: restart
 
