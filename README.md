@@ -113,3 +113,111 @@ Each ESPHome node includes a template switch named **`Presence activation`** (`i
 * **When `OFF` (Vacant / Away Mode):** Automated motion activation is disabled, and all active lights on that node are **immediately turned off**.
 * **Connection Recovery Failsafe:** In real-world setups, external presence automations (not included in this repository) set this switch to `OFF` when everyone leaves the zone, or if the device temporarily drops offline while someone was inside and later reconnects after the area has been vacated—ensuring lights never stay stuck on unnecessarily.
 
+---
+### Alternative: Remote Installation via GitHub Packages (No Manual File Copying)
+
+Instead of manually copying folders to `/config/esphome/`, you can pull the configuration and custom component directly from this GitHub repository. 
+
+Create a new device in ESPHome, make sure all required keys from `secrets.yaml` are added to your local `/config/esphome/secrets.yaml`, and paste the following configuration:
+
+```yaml
+# tywe3s_1
+substitutions:
+  hostname: "lighting-house-bathroom"
+  password_ota: " " 
+  #key_api: " "
+  installation_area: "dom - vannaia"
+  timer_switch: "300000"
+  timer_button: "60000"
+
+packages:
+  lighting-house-bathroom:
+    url: https://github.com/SergyiSviderskii/smart-lighting-freeze-protection.git
+    ref: main
+    files:
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/single/tywe3s_1.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/single/general.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/general.yaml
+      - lighting_ESPHome/device/lighting/general.yaml
+    refresh: 1d                                                                # Use 'never' to lock the version, or '1d' to check for updates daily
+```
+```yaml
+# tywe3s 
+substitutions:
+  hostname: "lighting-house-garage-center"  
+  password_ota: " " 
+  #key_api: " "
+  installation_area: "dom - garazh"
+  title_device_1: "Summer kitchen entrance"
+  title_device_2: "Center"
+  title_device_3: "Street entrance"
+  title_device_4: "Main / All"
+  timer_switch: "300000"
+  timer_button: "30000"
+  device_1: "outlet_summer_kitchen"
+  device_2: "center"
+  device_3: "entrance_street"
+  device_4: "general"  
+
+packages:
+  lighting-house-garage-center:
+    url: https://github.com/SergyiSviderskii/smart-lighting-freeze-protection.git
+    ref: main
+    files:
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/four.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/general.yaml
+      - lighting_ESPHome/device/lighting/general.yaml  
+    refresh: 1d                                                                 # Use 'never' to lock the version, or '1d' to check for updates daily
+```
+```yaml
+# tywe3s 
+substitutions:
+  hostname: "lighting-house-garage-left" 
+  password_ota: ""
+  #key_api: ""
+  installation_area: "dom - garazh sleva"
+  timer_switch: "300000"
+  timer_button: "30000"
+
+
+packages:
+  lighting-house-garage-left:
+    url: https://github.com/SergyiSviderskii/smart-lighting-freeze-protection.git
+    ref: main
+    files:
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/single/tywe3s.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/single/general.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/general.yaml
+      - lighting_ESPHome/device/lighting/general.yaml
+    refresh: 1d                                                                 # Use 'never' to lock the version, or '1d' to check for updates daily
+```
+```yaml
+# tywe3s 
+substitutions:
+  hostname: "lighting-house-garage-right"
+  password_ota: ""
+  #key_api: "" 
+  installation_area: "dom - garazh sprava"
+  timer_switch: "180000"
+  timer_button: "30000"
+
+  
+packages:
+  lighting-house-garage-right:
+    url: https://github.com/SergyiSviderskii/smart-lighting-freeze-protection.git
+    ref: main
+    files:
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/single/tywe3s.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/single/general.yaml
+      - lighting_ESPHome/device/common/function/lighting/switch_tywe3s/general.yaml
+      - lighting_ESPHome/device/lighting/general.yaml
+    refresh: 1d                                                                 # Use 'never' to lock the version, or '1d' to check for updates daily
+```
+
+---
+
+### 🌐 Note on Entity Naming & Transliteration
+
+Since my primary setup originally used Cyrillic names, I transliterated the device and entity names (`installation_area`, `friendly_name`, etc.) using Home Assistant's standard transliteration rules and kept them directly in the firmware configurations so that the existing automation code works without breaking.
+
+In other words, for the automations provided in this repository to work out of the box, make sure that your configured area (`installation_area`) and device names (`friendly_name`) in Home Assistant match the entity IDs used in the automations—or simply update the entity IDs inside the automation YAML files to match your own naming scheme.
