@@ -22,10 +22,10 @@ esphome:
           state: '0.0'                  
       - text_sensor.template.publish:
           id: point_bssid
-          state: "Нет данных" # Note: change to "No data" if updated in your common package
+          state: "No data"
       - text_sensor.template.publish:
           id: bssid_point 
-          state: "Нет данных" # Note: change to "No data" if updated in your common package
+          state: "No data"
     
     
 script:
