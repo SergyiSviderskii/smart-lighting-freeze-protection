@@ -1,7 +1,6 @@
 substitutions:
   status_led: GPIO0
 
-
 esphome:
   on_boot:
     priority: 600  
@@ -23,10 +22,10 @@ esphome:
           state: '0.0'                  
       - text_sensor.template.publish:
           id: point_bssid
-          state: "Нет данных"    
+          state: "Нет данных" # Note: change to "No data" if updated in your common package
       - text_sensor.template.publish:
           id: bssid_point 
-          state: "Нет данных"    
+          state: "Нет данных" # Note: change to "No data" if updated in your common package
     
     
 script:
@@ -38,7 +37,7 @@ script:
       - delay: !lambda return delay_ms;
       - if:
           condition:
-            # Четко проверяем присутствие именно Home Assistant (подписка на стейты)
+            # Explicitly check for Home Assistant presence (active state subscription)
             - api.connected:
                 state_subscription_only: true
           then:
@@ -98,10 +97,10 @@ binary_sensor:
     id: gpio12
     pin:
       number: 12
-      mode: INPUT_PULLUP        # Подтягивает пин к 3.3V, чтобы не было наводок
-      inverted: true            # Кнопка замыкается на Землю (GND) при нажатии  
+      mode: INPUT_PULLUP        # Pulls the pin up to 3.3V to prevent floating interference
+      inverted: true            # Button connects to Ground (GND) when pressed  
     filters:
-      - delayed_on: 50ms        # Мгновенная защита от искрения контактов (дребезга)
+      - delayed_on: 50ms        # Instant hardware debounce protection
     on_press:  
       then:                  
         - light.toggle: light_gpio13
@@ -112,10 +111,10 @@ binary_sensor:
     id: gpio3
     pin:
       number: 3
-      mode: INPUT_PULLUP        # Подтягивает пин к 3.3V, чтобы не было наводок
-      inverted: true            # Кнопка замыкается на Землю (GND) при нажатии  
+      mode: INPUT_PULLUP        # Pulls the pin up to 3.3V to prevent floating interference
+      inverted: true            # Button connects to Ground (GND) when pressed  
     filters:
-      - delayed_on: 50ms        # Мгновенная защита от искрения контактов (дребезга)
+      - delayed_on: 50ms        # Instant hardware debounce protection
     on_press:
       then:                  
         - light.toggle: light_gpio4
@@ -126,10 +125,10 @@ binary_sensor:
     id: gpio5
     pin:
       number: 5
-      mode: INPUT_PULLUP        # Подтягивает пин к 3.3V, чтобы не было наводок
-      inverted: true            # Кнопка замыкается на Землю (GND) при нажатии  
+      mode: INPUT_PULLUP        # Pulls the pin up to 3.3V to prevent floating interference
+      inverted: true            # Button connects to Ground (GND) when pressed  
     filters:
-      - delayed_on: 50ms        # Мгновенная защита от искрения контактов (дребезга)
+      - delayed_on: 50ms        # Instant hardware debounce protection
     on_press:
       then:                  
         - light.toggle: light_gpio15
@@ -140,9 +139,10 @@ binary_sensor:
     id: gpio16
     pin:
       number: 16
-      inverted: true            # Кнопка замыкается на Землю (GND) при нажатии  
+      inverted: true            # Button connects to Ground (GND) when pressed  
+    use_interrupt: false      
     filters:
-      - delayed_on: 50ms        # Мгновенная защита от искрения контактов (дребезга)
+      - delayed_on: 50ms        # Instant hardware debounce protection
     on_press:
       then:                  
         - light.toggle: light_gpio14
@@ -167,9 +167,8 @@ binary_sensor:
       then:
         script.execute:
           id: timer_script_pir
-          delay_ms: !lambda return (int)(id(timer_on_off).state / 2);   
-    
-    
+          delay_ms: !lambda return (int)(id(timer_on_off).state / 2);
+
 button:            
   # button control autom ha
   - platform: template
@@ -288,9 +287,9 @@ light:
                         id: service_ha
                         title_data: $friendly_name 
                         message_data: |  
-                          🏙 Зона: $installation_area 
-                          💡 Освещение: $title_device_1
-                          🟢 Статус: Включено
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_1
+                          🟢 Status: ON
         - if:
             condition:
               - lambda: |-
@@ -330,9 +329,9 @@ light:
                         id: service_ha  
                         title_data: $friendly_name 
                         message_data: |  
-                          🏙 Зона: $installation_area 
-                          💡 Освещение: $title_device_1
-                          🔴 Статус: Выключено  
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_1
+                          🔴 Status: OFF  
 
   - platform: binary
     name: "ON-OFF${device_2}"  
@@ -361,151 +360,9 @@ light:
                         id: service_ha
                         title_data: $friendly_name 
                         message_data: |  
-                          🏙 Зона: $installation_area 
-                          💡 Освещение: $title_device_2
-                          🟢 Статус: Включено   
-        - if:
-            condition:
-              - lambda: |-
-                  return id(timer_on_off).state == 0.0; 
-            then:
-              - button.press: control_ha                          
-    on_turn_off:
-      then:
-        - binary_sensor.template.publish:
-            id: flag_off 
-            state: ON  
-        - script.execute: timer_script_off       
-        - if:
-            condition:
-              - light.is_off: light_gpio14 
-              - light.is_off: light_gpio13
-              - light.is_off: light_gpio15  
-            then:
-              - script.execute: script_off                        
-        - if:
-            condition:
-              - or:
-                  - and:
-                      - binary_sensor.is_off: flag_light_gpio14
-                      - light.is_off: light_gpio14
-                    
-                  - and:
-                      - binary_sensor.is_on: flag_light_gpio14
-                      - light.is_on: light_gpio14        
-            then:  
-              - if:  
-                  condition:
-                    - switch.is_off: activation
-                    - binary_sensor.is_off: flag_no_activation
-                  then:          
-                    - script.execute:
-                        id: service_ha
-                        title_data: $friendly_name 
-                        message_data: |  
-                          🏙 Зона: $installation_area 
-                          💡 Освещение: $title_device_2
-                          🔴 Статус: Выключено 
-
-  - platform: binary
-    name: "ON-OFF${device_3}"
-    id: light_gpio15
-    output: gpio_d15  
-    restore_mode: ALWAYS_OFF
-    on_turn_on:  
-      then:
-        - delay: 300ms      
-        - if:
-            condition:
-              or:
-                - and:
-                    - binary_sensor.is_off: flag_light_gpio14
-                    - light.is_off: light_gpio14
-                    
-                - and:
-                    - binary_sensor.is_on: flag_light_gpio14
-                    - light.is_on: light_gpio14        
-            then: 
-              - if:  
-                  condition:
-                    - switch.is_off: activation
-                  then:          
-                    - script.execute:
-                        id: service_ha
-                        title_data: $friendly_name 
-                        message_data: |  
-                          🏙 Зона: $installation_area 
-                          💡 Освещение: $title_device_3
-                          🟢 Статус: Включено   
-        - if:
-            condition:
-              - lambda: |-
-                  return id(timer_on_off).state == 0.0; 
-            then:
-              - button.press: control_ha                          
-    on_turn_off:
-      then:
-        - binary_sensor.template.publish:
-            id: flag_off 
-            state: ON  
-        - script.execute: timer_script_off       
-        - if:
-            condition:
-              - light.is_off: light_gpio14 
-              - light.is_off: light_gpio4
-              - light.is_off: light_gpio13 
-            then:
-              - script.execute: script_off                         
-        - if:
-            condition:
-              or:
-                - and:
-                    - binary_sensor.is_off: flag_light_gpio14
-                    - light.is_off: light_gpio14
-                    
-                - and:
-                    - binary_sensor.is_on: flag_light_gpio14
-                    - light.is_on: light_gpio14       
-            then:  
-              - if:  
-                  condition:
-                    - switch.is_off: activation
-                    - binary_sensor.is_off: flag_no_activation
-                  then:          
-                    - script.execute:
-                        id: service_ha
-                        title_data: $friendly_name 
-                        message_data: |  
-                          🏙 Зона: $installation_area 
-                          💡 Освещение: $title_device_3
-                          🔴 Статус: Выключено 
-                          
-  - platform: binary
-    name: "ON-OFF${device_4}" 
-    id: light_gpio14
-    output: gpio_d14
-    restore_mode: ALWAYS_OFF
-    on_turn_on:   
-      then:
-        - delay: 300ms
-        - script.execute: script_off
-        - light.turn_on: light_gpio13 
-        - light.turn_on: light_gpio4
-        - light.turn_on: light_gpio15
-        - binary_sensor.template.publish:
-            id: flag_light_gpio14
-            state: ON              
-        - if:  
-            condition:
-              - switch.is_off: activation 
-            then:          
-              - script.execute:
-                  id: service_ha
-                  title_data: $friendly_name 
-                  message_data: |  
-                    🏙 Зона: $installation_area 
-                    💡 Освещение: $title_device_4
-                    🟢 Статус: Включено  
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_2
+                          🟢 Status: ON
         - if:
             condition:
               - lambda: |-
@@ -534,15 +391,15 @@ light:
                   id: service_ha
                   title_data: $friendly_name 
                   message_data: |  
-                    🏙 Зона: $installation_area 
-                    💡 Освещение: $title_device_4
-                    🔴 Статус: Выключено   
+                    🏙 Zone: $installation_area 
+                    💡 Light: $title_device_4
+                    🔴 Status: OFF   
         - binary_sensor.template.publish:
             id: flag_no_activation
             state: OFF  
 
 switch:                 
-  # (API esphome) когда activation вкл.(выкл.) присудствия в зоне активации  
+  # (ESPHome API) Toggles presence state in the activation zone (ON/OFF)
   - platform: template  
     name: "activation"  
     icon: mdi:home-account    
@@ -564,8 +421,5 @@ sensor:
     id: timer_on_off
     update_interval: never
     unit_of_measurement: "ms"
-    accuracy_decimals: 0        
-                 
-              
-              
-              
+    accuracy_decimals: 0
+                          
