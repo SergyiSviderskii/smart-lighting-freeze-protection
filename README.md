@@ -61,8 +61,8 @@ This short-pulse modification, paired with the updated 5-second automation logic
 ## ☀️ Solar Elevation Modeling
 
 Both setups feature an automated template calculating seasonal solar alignment. Instead of hardcoding static offsets, a dynamic template models sun angles mathematically:
-*   **Winter Mode:** Offsets higher (~ +8.0°), turning on lights earlier during dark winter days.
-*   **Summer Mode:** Offsets lower (~ +3.0°), adapting to late sunsets.
+*   **Winter Mode:** Offsets higher (`+7.0°`), turning on lights earlier during dark winter days.
+*   **Summer Mode:** Offsets lower (`+3.0°`), adapting to late sunsets.
 
 The automation uses safe floating-point filters (`| float(5.5)`) to continuously contrast actual telemetry against these changing targets.
 
@@ -102,3 +102,14 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 The configuration of the header files and the firmware flashing process are identical across all my repositories. You can find a detailed step-by-step guide in my [Thermostat HY02B05 Repository](https://github.com/SergyiSviderskii/THERMOSTAT-HY02B05-TYUA-PROTOCOL---VERSION-1-ESPHOME-HOMEASSISTANT).
 
 Additionally, hardware connection and flashing details for all devices listed here can be found in the official [ESPHome Documentation](https://esphome.io). All device names provided correspond to the actual manufacturer model names.
+
+---
+
+## 🎛️ Centralized Presence & Zone Control (`switch.activation`)
+
+Each ESPHome node includes a template switch named **`Presence activation`** (`id: activation`), which acts as a centralized master toggle for automated lighting control in a given zone or room:
+
+* **When `ON` (Occupied / Active Mode):** Automated motion-based lighting is enabled. Lights turn on automatically when motion or door triggers occur (within the calculated sun elevation window) and are managed by the device's internal timers.
+* **When `OFF` (Vacant / Away Mode):** Automated motion activation is disabled, and all active lights on that node are **immediately turned off**.
+* **Connection Recovery Failsafe:** In real-world setups, external presence automations (not included in this repository) set this switch to `OFF` when everyone leaves the zone, or if the device temporarily drops offline while someone was inside and later reconnects after the area has been vacated—ensuring lights never stay stuck on unnecessarily.
+
