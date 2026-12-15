@@ -52,12 +52,12 @@
             - condition: not
               conditions:
                 - condition: state
-                  entity_id: button.dom_vannaia_osveshchenie_knopka_upravleniia
+                  entity_id: button.dom_vannaia_osveshchenie_control_ha
                   state: unavailable
           then:
             - action: button.press
               target:
-                entity_id: button.dom_vannaia_osveshchenie_knopka_upravleniia
+                entity_id: button.dom_vannaia_osveshchenie_control_ha
         
           else: []
     
@@ -323,13 +323,13 @@
             - condition: not
               conditions:
                 - condition: state
-                  entity_id: button.dom_garazh_osveshchenie_knopka_upravleniia
+                  entity_id: button.dom_garazh_osveshchenie_control_ha
                   state: unavailable
                   
           then:
             - action: button.press
               target:
-                entity_id: button.dom_garazh_osveshchenie_knopka_upravleniia
+                entity_id: button.dom_garazh_osveshchenie_control_ha
                 
           else: []
     
@@ -344,13 +344,13 @@
                 - condition: not
                   conditions:
                     - condition: state
-                      entity_id: button.dom_garazh_sleva_osveshchenie_knopka_upravleniia
+                      entity_id: button.dom_garazh_sleva_osveshchenie_control_ha
                       state: unavailable
                       
               then:
                 - action: button.press
                   target:
-                    entity_id: button.dom_garazh_sleva_osveshchenie_knopka_upravleniia
+                    entity_id: button.dom_garazh_sleva_osveshchenie_control_ha
                     
               else: []
           
@@ -367,13 +367,13 @@
                 - condition: not
                   conditions:
                     - condition: state
-                      entity_id: button.dom_garazh_sprava_osveshchenie_knopka_upravleniia
+                      entity_id: button.dom_garazh_sprava_osveshchenie_control_ha
                       state: unavailable
                       
               then:
                 - action: button.press
                   target:
-                    entity_id: button.dom_garazh_sprava_osveshchenie_knopka_upravleniia
+                    entity_id: button.dom_garazh_sprava_osveshchenie_control_ha
 
               else: []
           
