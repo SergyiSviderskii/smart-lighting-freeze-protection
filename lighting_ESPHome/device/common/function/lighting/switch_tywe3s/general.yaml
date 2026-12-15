@@ -2,7 +2,7 @@ substitutions:
   esp8266_board: esp01_1m
   restore_from_flash: false
   status_inverted: true   
-  # Важнейший параметр! По умолчанию сущность света для HA создается:
+  # A crucial parameter! By default, the light entity for HA is created:
   internal_light_mode: false    
   
   
