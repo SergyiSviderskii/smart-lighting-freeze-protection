@@ -16,10 +16,10 @@ esphome:
           state: '0.0'   
       - text_sensor.template.publish:
           id: point_bssid
-          state: "Нет данных"   
+          state: "No data"  
       - text_sensor.template.publish:
           id: bssid_point
-          state: "Нет данных" 
+          state: "No data" 
     
 
 script:
@@ -31,7 +31,7 @@ script:
       - delay: !lambda return delay_ms; 
       - if:
           condition:
-            # Четко проверяем присутствие именно Home Assistant (подписка на стейты)
+            # Explicitly check for Home Assistant presence (active state subscription)
             - api.connected:
                 state_subscription_only: true
           then:
@@ -56,23 +56,23 @@ script:
   - id: timer_script_off
     mode: restart  
     then:
-      - delay: 300ms  
+      - delay: 1000ms  
       - binary_sensor.template.publish:
           id: flag_off 
           state: OFF       
 
 
 binary_sensor:
-  # button devise
+  # button device
   - platform: gpio
     pin:
       number: $button_devise
-      mode: INPUT_PULLUP        # Подтягивает пин к 3.3V, чтобы не было наводок
-      inverted: true            # Кнопка замыкается на Землю (GND) при нажатии  
+      mode: INPUT_PULLUP        # Pulls the pin up to 3.3V to prevent floating interference
+      inverted: true            # Button connects to Ground (GND) when pressed  
     id: $button_devise_id
     filters:
-      - delayed_on: 50ms        # Мгновенная защита от искрения контактов (дребезга)
-    on_press:                   # Срабатывает СРАЗУ при нажатии, а не после отпускания
+      - delayed_on: 50ms        # Instant hardware debounce protection
+    on_press:                   # Triggers IMMEDIATELY upon press, rather than on release
       then:
         - light.toggle: $light_id 
         
@@ -171,7 +171,7 @@ light:
     restore_mode: ALWAYS_OFF 
     on_turn_on: 
       then:
-        # Автоматическая вставка команды управления LED (если включена выше)
+        # Automatically execute LED control action (if configured above)
         - $led_on: $led_relay 
         - delay: 300ms
         - if:  
@@ -182,8 +182,8 @@ light:
                   id: service_ha
                   title_data: $friendly_name
                   message_data: |  
-                    🏙 Зона: $installation_area
-                    🟢 Статус: Включено
+                    🏙 Zone: $installation_area
+                    🟢 Status: ON
         - if:
             condition:
               - lambda: |-
@@ -192,7 +192,7 @@ light:
               - button.press: control_ha
     on_turn_off:
       then: 
-        # Автоматическая вставка команды управления LED (если включена выше)
+        # Automatically execute LED control action (if configured above)
         - $led_off: $led_relay 
         - binary_sensor.template.publish:
             id: flag_off 
@@ -215,15 +215,15 @@ light:
                   id: service_ha
                   title_data: $friendly_name 
                   message_data: |  
-                    🏙 Зона: $installation_area
-                    🔴 Статус: Выключено  
+                    🏙 Zone: $installation_area
+                    🔴 Status: OFF  
         - binary_sensor.template.publish:
             id: flag_no_activation
             state: OFF                 
     
     
 switch:                  
-  # (API esphome) когда activation вкл.(выкл.) присудствия в зоне активации  
+  # (ESPHome API) Toggles presence state in the activation zone (ON/OFF)
   - platform: template  
     name: "Presence activation"
     icon: mdi:home-account
@@ -243,5 +243,3 @@ sensor:
     update_interval: never
     unit_of_measurement: "ms"
     accuracy_decimals: 0
-            
-        
