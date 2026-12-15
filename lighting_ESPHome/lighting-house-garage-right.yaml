@@ -3,7 +3,7 @@ substitutions:
   hostname: "lighting-house-garage-right"
   password_ota: ""
   #key_api: "" 
-  installation_area: "дом - гараж справа"
+  installation_area: "dom - garazh sprava"
   timer_switch: "180000"
   timer_button: "30000"
 
