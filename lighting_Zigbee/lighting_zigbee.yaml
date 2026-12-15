@@ -1,6 +1,6 @@
 - id: ''
-  alias: Освещение дом Кухня
-  description: 'Автоматизация управления (Zigbee) - освещением на кухне по датчикам движения, двери и таймеру'
+  alias: House Kitchen Lighting
+  description: 'Zigbee lighting control automation for the kitchen based on motion sensors, door sensors, and a timer'
   
   triggers:
     - trigger: state
@@ -40,7 +40,7 @@
   actions:
     - choose:
     
-        # # КАНАЛ A: Свет включился/выключился (вручную или извне)
+        # CHANNEL A: Light turned ON/OFF (manually or externally)
         - conditions:
             - condition: trigger
               id: light_on_off
@@ -53,7 +53,7 @@
                       state: 'on'
                       
                   sequence:  
-                    # Уведомление отправляем только при физическом включении света
+                    # Send notification only when the light is physically switched on
                     - if:
                         - condition: state
                           entity_id: input_boolean.vspomogatelnyi_avtomatizatsii_voshli_vyshli_v_zonu_upravleniia_elektrichestvom
@@ -62,27 +62,13 @@
                       then:
                         - action: script.notify_message
                           data:
-                            title: 💡 Освещение 
+                            title: 💡 Lighting 
                             message: |  
-                              🏙 Зона: дом - кухня 
-                              💡 Освещение: кухня
-                              🟢 Статус: Включено 
+                              🏙 Zone: House — Kitchen 
+                              💡 Light: Kitchen
+                              🟢 Status: ON 
                               
-                      else: []          
-                        
-                    - if:    
-                        - condition: state
-                          entity_id: binary_sensor.dom_kukhnia_pir_dvizhenie
-                          state: 'on'                               
-                              
-                      then:
-                        - action: timer.start
-                          target:
-                            entity_id: timer.taimer_vkliuchennogo_osveshcheniia_dom_kukhnia_on_off
-                          data:
-                            duration: "00:05:00"                        
-                              
-                      else: []
+                      else: []   
                 
                 - conditions:
                     - condition: state
@@ -97,13 +83,14 @@
                           state: 'off'
                           
                       then:
+                        # Send notification only when the light is physically switched off                      
                         - action: script.notify_message
                           data:
-                            title: 💡 Освещение 
+                            title: 💡 Lighting 
                             message: |  
-                              🏙 Зона: дом - кухня 
-                              💡 Освещение: кухня
-                              🔴 Статус: Выключено  
+                              🏙 Zone: House — Kitchen 
+                              💡 Light: Kitchen
+                              🔴 Status: OFF  
                               
                       else: []
                       
@@ -116,13 +103,13 @@
                       target:
                         entity_id: timer.taimer_vkliuchennogo_osveshcheniia_dom_kukhnia_on_off
                         
-                     # Обнуляем счетчик 
+                    # Reset counter 
                     - action: counter.reset
                       target:
                         entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia                           
     
-        # КАНАЛ Б: Включение/Выключение, Силовое удержание света,
-        #          Контроль зависания датчика PIR (ЗАДНИЙ ФРОНТ TIMER, ПЕРЕДНИЙ ФРОНТ PIR, DOOR)                    
+        # CHANNEL B: Turn ON/OFF, force keep light on,
+        #            PIR sensor stuck watchdog (TIMER FALLING EDGE, PIR & DOOR RISING EDGE)                    
         - conditions:
             - condition: template
               value_template: "{{ trigger.id in ['system_timer_rear', 'trigger_zone'] }}"
@@ -130,7 +117,7 @@
           sequence: 
             - choose:
     
-                # ВЕТКА 1: АВТОМАТИЧЕСКОЕ ВКЛЮЧЕНИЕ
+                # BRANCH 1: AUTOMATIC TURN ON
                 - conditions:
                     - condition: trigger
                       id: trigger_zone 
@@ -159,7 +146,7 @@
                         entity_id: light.dom_kukhnia_osveshchenie_vkl_vyk
                         
     
-                #ВЕТКА 2: СВЕТ УЖЕ ГОРИТ (Продление и ручной режим)
+                # BRANCH 2: LIGHT IS ALREADY ON (Timer extension & manual mode)
                 - conditions:
                     - condition: state
                       entity_id: light.dom_kukhnia_osveshchenie_vkl_vyk
@@ -168,7 +155,7 @@
                   sequence: 
                     - choose: 
         
-                        # ВЕТКА 2.1: РУЧНОЙ РЕЖИМ 
+                        # BRANCH 2.1: MANUAL MODE 
                         - conditions:   
                             - condition: trigger
                               id: trigger_zone 
@@ -186,25 +173,25 @@
                               data:
                                 duration: "00:05:00"
     
-                        # ВЕТКА 2.2: ПЕРЕЗАПУСК И ПОДХВАТ ВРЕМЕНИ СТАРТА
+                        # BRANCH 2.2: RESTART AND INHERIT INITIAL DURATION
                         - conditions:
                             - condition: or
                               conditions:
-                                # Вариант А: Таймер тикает, и пришло новое движение (продлеваем)
+                                # Option A: Timer is running and new motion is detected (extend timer)
                                 - condition: trigger
                                   id: trigger_zone
-                                # Вариант Б: Таймер финишировал, но кто-то остался в зоне
+                                # Option B: Timer finished, but someone is still in the zone
                                 - condition: and
                                   conditions:
                                     - condition: trigger
                                       id: system_timer_rear
                                     - condition: state
                                       entity_id: binary_sensor.dom_kukhnia_pir_dvizhenie
-                                      state: 'on'   
+                                      state: 'on' 
                                       
                           sequence:
                             - variables:
-                                auto_time: "00:01:00"   
+                                auto_time: "00:01:00"
                                 manual_time: "00:05:00"                          
                           
                             - action: timer.start
@@ -218,7 +205,7 @@
                                      {{ manual_time }}  
                                   {% endif %}
                                       
-                            # Контроль зависания датчика PIR        
+                            # PIR sensor stuck watchdog        
                             - if: 
                                 - condition: state
                                   entity_id: binary_sensor.dom_kukhnia_pir_dvizhenie
@@ -227,7 +214,7 @@
                                   id: system_timer_rear                             
                                   
                               then:                    
-                                # Так как датчик движения непрерывно рапортует 'on', увеличиваем защитный счетчик на +1
+                                # Since the motion sensor continuously reports 'on', increment the watchdog counter by +1
                                 - action: counter.increment
                                   target:
                                     entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia 
@@ -235,18 +222,18 @@
                                 - if:    
                                     - condition: numeric_state
                                       entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia
-                                      above: 5 # (выше 5 — это значит 6)    
+                                      above: 5 # (above 5 means 6 cycles)    
                                       
                                   then:
-                                    # УВЕДОМЛЕНИЕ О РЕАНИМАЦИИ ДАТЧИКА:
+                                    # SENSOR RECOVERY NOTIFICATION:
                                     - action: script.notify_message
                                       data:
                                         title: >-
-                                          ⚠️ Внимание: Дом — кухня
+                                          ⚠️ Warning: House — Kitchen
                                         message: |
-                                          🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой.                                  
+                                          🔄 The main motion sensor got stuck and was forcefully reset by automation.                                  
                                   
-                                    # Насильно сбрасываем датчик в 'off' через наш Python-скрипт:
+                                    # Force reset the sensor state to 'off' using our Python script:
                                     - action: python_script.set_state
                                       data:
                                         entity_id: binary_sensor.dom_kukhnia_pir_dvizhenie
@@ -255,23 +242,24 @@
                                   else: []                     
                             
                               else:        
-                                # Обнуляем счетчик 
+                                # Reset counter 
                                 - action: counter.reset
                                   target:
                                     entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_kukhnia 
                                     
-                        # ВЕТКА 2.3: БЕЗОПАСНОЕ ВЫКЛЮЧЕНИЕ СВЕТА
+                        # BRANCH 2.3: SAFE LIGHT TURN OFF
                         - conditions:
                             - condition: trigger
                               id: system_timer_rear
                             - condition: template
                               value_template: >-
                                 {{ states('binary_sensor.dom_kukhnia_pir_dvizhenie') in ['off', 'unavailable', 'unknown'] }}
-                                
+
                           sequence:
                             - action: light.turn_off
                               target:
                                 entity_id: light.dom_kukhnia_osveshchenie_vkl_vyk                                    
-    
                 
   mode: restart
+
+
