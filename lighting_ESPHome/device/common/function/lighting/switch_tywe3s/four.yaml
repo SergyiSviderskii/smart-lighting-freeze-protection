@@ -331,7 +331,7 @@ light:
                         message_data: |  
                           🏙 Zone: $installation_area 
                           💡 Light: $title_device_1
-                          🔴 Status: OFF  
+                          🔴 Status: OFF 
 
   - platform: binary
     name: "ON-OFF${device_2}"  
@@ -368,6 +368,148 @@ light:
               - lambda: |-
                   return id(timer_on_off).state == 0.0; 
             then:
+              - button.press: control_ha                          
+    on_turn_off:
+      then:
+        - binary_sensor.template.publish:
+            id: flag_off 
+            state: ON  
+        - script.execute: timer_script_off       
+        - if:
+            condition:
+              - light.is_off: light_gpio14 
+              - light.is_off: light_gpio13
+              - light.is_off: light_gpio15  
+            then:
+              - script.execute: script_off                        
+        - if:
+            condition:
+              - or:
+                  - and:
+                      - binary_sensor.is_off: flag_light_gpio14
+                      - light.is_off: light_gpio14
+                    
+                  - and:
+                      - binary_sensor.is_on: flag_light_gpio14
+                      - light.is_on: light_gpio14        
+            then:  
+              - if:  
+                  condition:
+                    - switch.is_off: activation
+                    - binary_sensor.is_off: flag_no_activation
+                  then:          
+                    - script.execute:
+                        id: service_ha
+                        title_data: $friendly_name 
+                        message_data: |  
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_2
+                          🔴 Status: OFF  
+
+  - platform: binary
+    name: "ON-OFF${device_3}"
+    id: light_gpio15
+    output: gpio_d15  
+    restore_mode: ALWAYS_OFF
+    on_turn_on:  
+      then:
+        - delay: 300ms      
+        - if:
+            condition:
+              or:
+                - and:
+                    - binary_sensor.is_off: flag_light_gpio14
+                    - light.is_off: light_gpio14
+                    
+                - and:
+                    - binary_sensor.is_on: flag_light_gpio14
+                    - light.is_on: light_gpio14        
+            then: 
+              - if:  
+                  condition:
+                    - switch.is_off: activation
+                  then:          
+                    - script.execute:
+                        id: service_ha
+                        title_data: $friendly_name 
+                        message_data: |  
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_3
+                          🟢 Status: ON
+        - if:
+            condition:
+              - lambda: |-
+                  return id(timer_on_off).state == 0.0; 
+            then:
+              - button.press: control_ha                          
+    on_turn_off:
+      then:
+        - binary_sensor.template.publish:
+            id: flag_off 
+            state: ON  
+        - script.execute: timer_script_off       
+        - if:
+            condition:
+              - light.is_off: light_gpio14 
+              - light.is_off: light_gpio4
+              - light.is_off: light_gpio13 
+            then:
+              - script.execute: script_off                         
+        - if:
+            condition:
+              or:
+                - and:
+                    - binary_sensor.is_off: flag_light_gpio14
+                    - light.is_off: light_gpio14
+                    
+                - and:
+                    - binary_sensor.is_on: flag_light_gpio14
+                    - light.is_on: light_gpio14       
+            then:  
+              - if:  
+                  condition:
+                    - switch.is_off: activation
+                    - binary_sensor.is_off: flag_no_activation
+                  then:          
+                    - script.execute:
+                        id: service_ha
+                        title_data: $friendly_name 
+                        message_data: | 
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_3
+                          🔴 Status: OFF  
+
+  - platform: binary
+    name: "ON-OFF${device_4}" 
+    id: light_gpio14
+    output: gpio_d14
+    restore_mode: ALWAYS_OFF
+    on_turn_on:   
+      then:
+        - delay: 300ms
+        - script.execute: script_off
+        - light.turn_on: light_gpio13 
+        - light.turn_on: light_gpio4
+        - light.turn_on: light_gpio15
+        - binary_sensor.template.publish:
+            id: flag_light_gpio14
+            state: ON              
+        - if:  
+            condition:
+              - switch.is_off: activation 
+            then:          
+              - script.execute:
+                  id: service_ha
+                  title_data: $friendly_name 
+                  message_data: |    
+                          🏙 Zone: $installation_area 
+                          💡 Light: $title_device_4
+                          🟢 Status: ON
+        - if:
+            condition:
+              - lambda: |-
+                  return id(timer_on_off).state == 0.0; 
+            then:
               - button.press: control_ha                       
     on_turn_off:
       then:
@@ -390,7 +532,7 @@ light:
               - script.execute:
                   id: service_ha
                   title_data: $friendly_name 
-                  message_data: |  
+                  message_data: |   
                     🏙 Zone: $installation_area 
                     💡 Light: $title_device_4
                     🔴 Status: OFF   
@@ -421,5 +563,4 @@ sensor:
     id: timer_on_off
     update_interval: never
     unit_of_measurement: "ms"
-    accuracy_decimals: 0
-                          
+    accuracy_decimals: 0    
