@@ -1,5 +1,5 @@
 substitutions:
-  friendly_name: "💡 Освещение"  
+  friendly_name: "💡 Osveshchenie"  
   logger_baud_rate: 115200 
   reboot_timeout: 0s
   
