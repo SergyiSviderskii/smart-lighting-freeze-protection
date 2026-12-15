@@ -203,3 +203,13 @@ packages:
 Since my primary setup originally used Cyrillic names, I transliterated the device and entity names (`installation_area`, `friendly_name`, etc.) using Home Assistant's standard transliteration rules and kept them directly in the firmware configurations so that the existing automation code works without breaking.
 
 In other words, for the automations provided in this repository to work out of the box, make sure that your configured area (`installation_area`) and device names (`friendly_name`) in Home Assistant match the entity IDs used in the automations—or simply update the entity IDs inside the automation YAML files to match your own naming scheme.
+
+---
+
+### 💡 Why Trigger on Both Rising and Falling Edges Across Multiple Sensors?
+
+A frequent question from those reviewing these automations for the first time is why the lighting timer resets on **both the rising (`off` → `on`) and falling (`on` → `off`) edges** of signals, and across **all sensors** in the zone rather than isolating a single sensor.
+
+The core philosophy is simple: **nothing should ever compromise lighting reliability—the lights must never turn off on a person while they are still in the room.** 
+
+As long as signal transitions are occurring—regardless of which sensor generates them or in which direction—it is proof of active movement and life in the zone. Therefore, the system continuously extends the light and resets the watchdog counter. The "stuck-sensor" (latching) detection logic only begins counting once all activity stops and signal transitions completely cease.
