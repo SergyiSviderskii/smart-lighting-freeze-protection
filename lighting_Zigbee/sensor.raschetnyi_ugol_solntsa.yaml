@@ -1,3 +1,21 @@
+{# ========================================================================= #}
+{# DYNAMIC SUN ELEVATION THRESHOLD CALCULATOR                                #}
+{# Calculates a smooth seasonal sun elevation threshold throughout the year. #}
+{# Current settings range from +3.0° in summer to +7.0° in winter.           #}
+{#                                                                           #}
+{# HOW TO CUSTOMIZE THE ANGLES:                                              #}
+{# 1. 'base' — average (center) threshold angle in degrees.                  #}
+{# 2. 'amp'  — seasonal swing (amplitude) in degrees (+/- from 'base').      #}
+{#                                                                           #}
+{# Formula:                                                                  #}
+{# - Summer Solstice (~June 21) threshold = base - amp  (5.0 - 2.0 = 3.0°)   #}
+{# - Winter Solstice (~Dec 21)  threshold = base + amp  (5.0 + 2.0 = 7.0°)   #}
+{#                                                                           #}
+{# Examples:                                                                 #}
+{# - Want 0.0° in summer and +6.0° in winter? -> set base = 3.0, amp = 3.0   #}
+{# - Want -4.0° in summer and +2.0° in winter? -> set base = -1.0, amp = 3.0 #}
+{# ========================================================================= #}
+
 {% set day_of_year = now().strftime('%j') | int %}
 {% set year = now().year %}
 {% if (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0) %}
@@ -7,8 +25,12 @@
   {% set days_in_year = 365 %}
   {% set offset = 172 %}
 {% endif %}
-{% set base = 5.5 %}
-{% set amp = 2.5 %}
+
+{# --- ADJUST THESE TWO VALUES TO CHANGE THE SUN ANGLES --- #}
+{% set base = 5.0 %}
+{% set amp = 2.0 %}
+{# -------------------------------------------------------- #}
+
 {% set pi = 3.141592653589793 %}
 {% set rad = (day_of_year - offset) * 2.0 * pi / days_in_year %}
 {% set target = base - amp * cos(rad) %}
