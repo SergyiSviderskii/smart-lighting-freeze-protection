@@ -1,9 +1,9 @@
 - id: ''
-  alias: Освещение дом ванная
-  description: 'Автоматизация управления освещением ванная по датчикам движения, двери и таймеру от устройства'
+  alias: House Bathroom Lighting
+  description: 'Bathroom lighting control automation based on motion sensors, door sensors, and the built-in device timer'
 
   triggers:
-    # 1. Фиксация движения в любой из зон ванной
+    # 1. Motion detection in any of the bathroom zones
     - trigger: state
       entity_id:
         - binary_sensor.dom_vannaia_pir_dvizhenie
@@ -13,7 +13,7 @@
       to: ['on', 'off']         
       id: trigger_zone    
       
-    # 3. Окончание таймаута встроенного системного таймера прошивки модуля (ESPHome id: pir_lighting)
+    # 2. Expiration of the built-in system timer in the module firmware (ESPHome id: pir_lighting)
     - trigger: state
       entity_id:
         - binary_sensor.dom_vannaia_osveshchenie_pir_osveshcheniia
@@ -24,8 +24,8 @@
   condition: []
 
   action:  
-  
-    # БЛОК А: Силовое удержание света (выполняется следом в этой же ветке)
+
+    # BLOCK A: Force keep light on (executes sequentially in the same branch)
     - if: 
         - condition: or
           conditions:
@@ -39,7 +39,7 @@
                   conditions:                        
                     - condition: state
                       entity_id: binary_sensor.dom_vannaia_pir_dvizhenie
-                      state: 'on'        
+                      state: 'on'   
                     - condition: state
                       entity_id: binary_sensor.dom_vannaia_unitaz_pir_dvizhenie
                       state: 'on'   
@@ -62,37 +62,37 @@
           else: []
     
       else: []   
- 
-    # БЛОК Б: Контроль зависания (выполняется только по сигналу окончания таймера ESP)
+
+    # BLOCK B: Stuck sensor watchdog (executes only when the ESP timer expires)
     - if:      
         - condition: template
           value_template: "{{ trigger.id == 'system_timer_rear' and is_state('binary_sensor.dom_vannaia_pir_dvizhenie', 'on') }}" 
           
       then: 
-        # Увеличиваем защитный счетчик на +1
+        # Increment the watchdog counter by +1
         - action: counter.increment
           target:
             entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia 
             
-        # Если датчик висит уже больше 6 циклов — реанимируем
+        # If the sensor stays stuck for more than 10 cycles — reset it
         - if:    
             - condition: numeric_state
               entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia
               above: 10
           then:
-            # Отправляем уведомление
+            # Send notification
             - action: script.notify_message
               data:
-                title: "⚠️ Внимание: Дом — ванная"
-                message: "🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой."
+                title: "⚠️ Warning: House — Bathroom"
+                message: "🔄 The main motion sensor got stuck and was forcefully reset by automation."
                 
-            # Насильно сбрасываем датчик в 'off'
+            # Force reset the sensor state to 'off'
             - action: python_script.set_state
               data:
                 entity_id: binary_sensor.dom_vannaia_pir_dvizhenie
                 state: "off"  
                 
-            # Обнуляем счетчик после сброса
+            # Reset the counter after recovery
             - action: counter.reset
               target:
                 entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia                  
@@ -100,7 +100,7 @@
           else: []                 
           
       else: 
-        # Обнуляем счетчик после сброса
+        # Reset the counter when motion clears normally
         - action: counter.reset
           target:
             entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_vannaia  
@@ -109,8 +109,8 @@
 
 
 - id: ''
-  alias: Общее дом гараж  
-  description: 'Синхронизация боковых зон с общим выключателем центрального модуля'
+  alias: House Garage Main Lighting
+  description: 'Synchronization of side lighting zones with the main switch of the central module'
   
   triggers:
     - trigger: state
@@ -124,7 +124,7 @@
   action:  
     - choose:
          
-        # Условие: Общий свет включили
+        # Condition: Main light turned ON
         - conditions:
             - condition: state
               entity_id: light.dom_garazh_osveshchenie_vkl_vyk_obshchii
@@ -155,7 +155,7 @@
             
               else: []           
               
-        # Условие: Общий свет выключили
+        # Condition: Main light turned OFF
         - conditions:
             - condition: state
               entity_id: light.dom_garazh_osveshchenie_vkl_vyk_obshchii
@@ -187,6 +187,7 @@
               else: []         
               
   mode: restart
+
 
 
 - id: ''
@@ -270,9 +271,9 @@
   mode: restart
 
 
-- id: '1635623686303'
-  alias: Освещение дом гараж
-  description: 'Автоматизация управления освещением гараж по датчикам движения, двери и таймеру от устройств'
+- id: ''
+  alias: House Garage Lighting
+  description: 'Garage lighting control automation based on motion sensors, door sensors, and built-in device timers'
 
   triggers:
     - trigger: state
@@ -290,7 +291,7 @@
       to: 'off'   
       id: trigger_zone   
 
-    # Окончание таймаута встроенного системного таймера прошивки модуля (Центр)
+    # Expiration of the built-in system timer in the module firmware (Center)
     - trigger: state
       entity_id:
         - binary_sensor.dom_garazh_osveshchenie_pir_osveshcheniia      
@@ -302,7 +303,7 @@
 
   action:  
   
-    # БЛОК А: Силовое удержание света (с экономией радиоэфира)                 
+    # BLOCK A: Force keep light on (with radio/network traffic optimization)                 
     - if:
         - condition: or
           conditions: 
@@ -317,7 +318,7 @@
                   state: 'on'  
               
       then: 
-        # 1. ЦЕНТРАЛЬНЫЙ модуль (продлеваем, только если он доступен)
+        # 1. CENTRAL module (extend timer only if the device is available)
         - if:
             - condition: not
               conditions:
@@ -332,7 +333,7 @@
                 
           else: []
     
-        # 2. ЛЕВЫЙ модуль: шлем команду, только если ЛЕВЫЙ свет физически включен
+        # 2. LEFT module: send command only if the LEFT light is physically ON
         - if:
             - condition: state
               entity_id: light.dom_garazh_sleva_osveshchenie_vkl_vyk
@@ -355,7 +356,7 @@
           
           else: []                             
                     
-        # 3. ПРАВЫЙ модуль: шлем команду, только если ПРАВЫЙ свет физически включен
+        # 3. RIGHT module: send command only if the RIGHT light is physically ON
         - if:
             - condition: state
               entity_id: light.dom_garazh_sprava_osveshchenie_vkl_vyk
@@ -380,7 +381,7 @@
           
       else: []   
       
-    # БЛОК Б: Контроль зависания основного датчика
+    # BLOCK B: Main sensor stuck watchdog
     - if:      
         - condition: template
           value_template: "{{ trigger.id == 'system_timer_rear' and is_state('binary_sensor.dom_garazh_pir_dvizhenie', 'on') }}" 
@@ -390,7 +391,7 @@
           target:
             entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh   
             
-        # Если датчик висит уже больше 6 циклов — реанимируем      
+        # If the sensor stays stuck for more than 10 cycles — reset it      
         - if:    
             - condition: numeric_state
               entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh
@@ -399,15 +400,15 @@
           then:
             - action: script.notify_message
               data:
-                title: "⚠️ Внимание: Дом — гараж"   
-                message: "🔄 Основной датчик движения завис и был принудительно перезапущен автоматикой."  
+                title: "⚠️ Warning: House — Garage"   
+                message: "🔄 The main motion sensor got stuck and was forcefully reset by automation."  
                 
             - action: python_script.set_state
               data:
                 entity_id: binary_sensor.dom_garazh_pir_dvizhenie
                 state: "off"
                 
-            # Обнуляем счетчик после сброса    
+            # Reset the counter after recovery    
             - action: counter.reset
               target:
                 entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh                  
@@ -415,9 +416,10 @@
           else: []             
           
       else: 
-        # Обнуляем счетчик после сброса
+        # Reset the counter when motion clears normally
         - action: counter.reset
           target:
             entity_id: counter.podschet_kolichestva_polnykh_taimerov_osveshcheniia_dom_garazh         
 
   mode: restart
+
