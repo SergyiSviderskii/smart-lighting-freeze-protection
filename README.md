@@ -76,24 +76,6 @@ The automation uses safe floating-point filters (`| float(5.5)`) to continuously
     *   For **stock unmodded sensors** (30s–90s hold time), start with a conservative threshold (e.g., `above: 5` cycles) to observe real-time lockup recovery.
     *   For **hardware-modded short-pulse sensors** (4–5s hold time), you can safely tighten the threshold to `2` (resetting on the 3rd cycle).
 
-### 💡 Important Update for ZHA (Zigbee Home Automation) Users
-
-If you are using the modern native **ZHA** integration and notice that your Zigbee motion sensors occasionally enter a "deep sleep/coma" state after a forced Python `set_state` override, it is highly recommended to replace the virtual backend state rewrite with a native Zigbee cluster command. 
-
-Recent Home Assistant core updates handle radio packet sequencing strictly, and bypassing the ZHA stack can break token synchronization. To fix this, swap the `python_script.set_state` block in your automation for a direct IAS Zone cluster attributes overwrite.
-
-**Replace this block:**
-```yaml
-- action: python_script.set_state
-  data:
-    entity_id: binary_sensor.YOUR_MOTION_SENSOR
-    state: "off"
-```
-
-This forces the ZHA engine itself to safely record the state change, aligning packet bookkeeping and keeping budget hardware online.
-
----
-
 ## 📄 License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
