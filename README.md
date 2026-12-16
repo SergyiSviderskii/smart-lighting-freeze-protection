@@ -109,13 +109,13 @@ Create a new device in ESPHome, make sure all required keys from `secrets.yaml` 
 # eliminate the empty value—even empty quotation marks still act as a "passport" entry.
 # To get rid of it completely, you need to comment it out in the code itself.        
 substitutions:
+  hostname: "lighting-house-bathroom"           # device name
   friendly_name: "💡 Osveshchenie"              # custom device name
-  hostname: "lighting-house-bathroom"
-  password_ota: " " 
+  password_ota: " "                             # set the device profile via an over-the-air (OTA) firmware update
   #key_api: " "
-  installation_area: "dom - vannaia"
-  timer_switch: "300000"
-  timer_button: "60000"
+  installation_area: "dom - vannaia"            # location zone
+  timer_switch: "300000"                        # active duration when activated manually
+  timer_button: "60000"                         # timing for automatic lighting activation
 
 packages:
   lighting-house-bathroom:
@@ -135,17 +135,17 @@ packages:
 # eliminate the empty value—even empty quotation marks still act as a "passport" entry.
 # To get rid of it completely, you need to comment it out in the code itself.        
 substitutions:
+  hostname: "lighting-house-garage-center"      # device name
   friendly_name: "💡 Osveshchenie"              # custom device name
-  hostname: "lighting-house-garage-center"  
-  password_ota: " " 
+  password_ota: " "                             # set the device profile via an over-the-air (OTA) firmware update
   #key_api: " "
-  installation_area: "dom - garazh"
+  installation_area: "dom - garazh"             # location zone
   title_device_1: "Summer kitchen entrance"
   title_device_2: "Center"
   title_device_3: "Street entrance"
   title_device_4: "Main / All"
-  timer_switch: "300000"
-  timer_button: "30000"
+  timer_switch: "180000"                        # active duration when activated manually
+  timer_button: "30000"                         # timing for automatic lighting activation
   device_1: "outlet_summer_kitchen"
   device_2: "center"
   device_3: "entrance_street"
@@ -168,13 +168,13 @@ packages:
 # eliminate the empty value—even empty quotation marks still act as a "passport" entry.
 # To get rid of it completely, you need to comment it out in the code itself.        
 substitutions:
+  hostname: "lighting-house-garage-left"        # device name
   friendly_name: "💡 Osveshchenie"              # custom device name
-  hostname: "lighting-house-garage-left" 
-  password_ota: ""
+  password_ota: ""                              # set the device profile via an over-the-air (OTA) firmware update
   #key_api: ""
-  installation_area: "dom - garazh sleva"
-  timer_switch: "300000"
-  timer_button: "30000"
+  installation_area: "dom - garazh sleva"       # location zone
+  timer_switch: "180000"                        # active duration when activated manually
+  timer_button: "30000"                         # timing for automatic lighting activation
 
 
 packages:
@@ -191,12 +191,13 @@ packages:
 ```yaml
 # tywe3s 
 substitutions:
-  hostname: "lighting-house-garage-right"
-  password_ota: ""
+  hostname: "lighting-house-garage-right"       # device name
+  friendly_name: "💡 Osveshchenie"              # custom device name
+  password_ota: ""                              # set the device profile via an over-the-air (OTA) firmware update
   #key_api: "" 
-  installation_area: "dom - garazh sprava"
-  timer_switch: "180000"
-  timer_button: "30000"
+  installation_area: "dom - garazh sprava"      # location zone
+  timer_switch: "180000"                        # active duration when activated manually
+  timer_button: "30000"                         # timing for automatic lighting activation
 
   
 packages:
