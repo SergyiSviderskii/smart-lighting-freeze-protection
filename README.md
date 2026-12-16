@@ -104,7 +104,12 @@ Create a new device in ESPHome, make sure all required keys from `secrets.yaml` 
 
 ```yaml
 # tywe3s_1
+
+# Simply omitting a value in the firmware’s "passport" (configuration/metadata) does not 
+# eliminate the empty value—even empty quotation marks still act as a "passport" entry.
+# To get rid of it completely, you need to comment it out in the code itself.        
 substitutions:
+  friendly_name: "💡 Osveshchenie"              # custom device name
   hostname: "lighting-house-bathroom"
   password_ota: " " 
   #key_api: " "
@@ -125,7 +130,12 @@ packages:
 ```
 ```yaml
 # tywe3s 
+
+# Simply omitting a value in the firmware’s "passport" (configuration/metadata) does not 
+# eliminate the empty value—even empty quotation marks still act as a "passport" entry.
+# To get rid of it completely, you need to comment it out in the code itself.        
 substitutions:
+  friendly_name: "💡 Osveshchenie"              # custom device name
   hostname: "lighting-house-garage-center"  
   password_ota: " " 
   #key_api: " "
@@ -153,7 +163,12 @@ packages:
 ```
 ```yaml
 # tywe3s 
+
+# Simply omitting a value in the firmware’s "passport" (configuration/metadata) does not 
+# eliminate the empty value—even empty quotation marks still act as a "passport" entry.
+# To get rid of it completely, you need to comment it out in the code itself.        
 substitutions:
+  friendly_name: "💡 Osveshchenie"              # custom device name
   hostname: "lighting-house-garage-left" 
   password_ota: ""
   #key_api: ""
