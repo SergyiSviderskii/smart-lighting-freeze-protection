@@ -46,11 +46,11 @@ While the 3-layer algorithm handles any stock sensor out of the box, hardware mo
 *   **Hardware Mod:** These boards use unmarked MOSFET cascades to control hold time (`Pin 6` / `ONTIME`) and sensitivity (`Pin 1` / `SENS`) of the 6-pin digital PIR element.
 *   **What Was Done:** Since the exact SMD resistor markings were unreadable, I removed the high-value pull-up resistors feeding these cascades and tied the corresponding PIR inputs directly to **GND (ground)** so they never float. Everything is clearly visible on the photos below (click any image to zoom in):
 
-<img width="3024" height="4032" alt="IMG_2143" src="https://github.com" />
+<img width="3024" height="4032" alt="IMG_2143" src="./photo/IMG_2143.jpeg" />
 
 *Board Variant 1 (`TY_ZIGBEE_PIR_V1` / `ZTU` module): High-value pull-up resistors removed and PIR inputs tied to GND.*
 
-<img width="4032" height="3024" alt="IMG_2142" src="https://github.com" />
+<img width="4032" height="3024" alt="IMG_2142" src="./photo/IMG_2142.jpeg" />
 
 *Board Variant 2 (`IHSENO V9` / `ZTU` module): Same modification — pull-up resistors removed and corresponding PIR inputs tied directly to GND.*
 
