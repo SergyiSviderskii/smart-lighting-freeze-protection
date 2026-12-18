@@ -56,7 +56,7 @@
                     # Send notification only when the light is physically switched on
                     - if:
                         - condition: state
-                          entity_id: input_boolean.vspomogatelnyi_avtomatizatsii_voshli_vyshli_v_zonu_upravleniia_elektrichestvom
+                          entity_id: input_boolean.auxiliary_automation_components_have_entered_or_exited_the_electrical_control_zone
                           state: 'off'
                           
                       then:
@@ -79,7 +79,7 @@
                   
                     - if:
                         - condition: state
-                          entity_id: input_boolean.vspomogatelnyi_avtomatizatsii_voshli_vyshli_v_zonu_upravleniia_elektrichestvom
+                          entity_id: input_boolean.auxiliary_automation_components_have_entered_or_exited_the_electrical_control_zone
                           state: 'off'
                           
                       then:
@@ -125,7 +125,7 @@
                       entity_id: light.dom_kukhnia_osveshchenie_vkl_vyk
                       state: 'off'
                     - condition: state
-                      entity_id: input_boolean.vspomogatelnyi_avtomatizatsii_voshli_vyshli_v_zonu_upravleniia_elektrichestvom
+                      entity_id: input_boolean.auxiliary_automation_components_have_entered_or_exited_the_electrical_control_zone
                       state: 'on'
                     - condition: template
                       value_template: "{{ state_attr('sun.sun', 'elevation') | float(0) <= states('sensor.raschetnyi_ugol_solntsa') | float(0) }}"  
@@ -261,5 +261,4 @@
                                 entity_id: light.dom_kukhnia_osveshchenie_vkl_vyk                                    
                 
   mode: restart
-
 
